@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from shapes import PointShape, LineShape, RectangleShape, EllipseShape, LineWithCircles, CubeFrame
 from my_table import MyTable
+from tkinter import filedialog
 
 
 TOOLS = [
@@ -92,6 +93,7 @@ def make_icon(kind, size=24):
     return img
 
 
+
 class Tooltip:
     def __init__(self, widget, text):
         self.widget = widget
@@ -131,6 +133,8 @@ class MyEditor(tk.Tk):
         self.title("Main window")
         self.geometry("500x400")
 
+        self.highlight_index = None
+
         self.current_tool = tk.StringVar(value="Dot")
         self.shapes = []
         self.table_window = None
@@ -158,6 +162,11 @@ class MyEditor(tk.Tk):
         menubar = tk.Menu(self)
 
         file_menu = tk.Menu(menubar, tearoff=0)
+        file_menu.add_command(label='Exit', command=self.quit)
+        menubar.add_cascade(label='File', menu=file_menu)
+        file_menu.add_command(label='Зберегти у файл', command=self.save_to_file)
+        file_menu.add_command(label='Завантажити з файлу', command=self.load_from_file)
+        file_menu.add_separator()
         file_menu.add_command(label='Exit', command=self.quit)
         menubar.add_cascade(label='File', menu=file_menu)
 
@@ -204,22 +213,79 @@ class MyEditor(tk.Tk):
             btn.pack(side=tk.LEFT, padx=2, pady=2)
             Tooltip(btn, name)
 
+
+# save_to _file
+    def save_to_file(self):
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".txt", 
+            filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
+        )
+        if not file_path:
+            return
+
+        try: 
+            with open(file_path, 'w') as file:
+                for shape in self.shapes:
+                    class_name = shape.__class__.__name__
+
+                    x1, x2, y1, y2 = shape.x1, shape.x2, shape.y1, shape.y2
+
+                    file.write(f"{class_name} {x1} {y1} {x2} {y2}\n")
+
+                messagebox.showinfo("Успіх", f"Об'єкти успішно збережено у файл:\n{file_path}")
+
+                    
+        except Exception as e:
+            messagebox.showerror(text=f"Error saving file: {str(e)}")
+
+# TAble
+
     def show_table(self):
         if self.table_window is not None and self.table_window.winfo_exists():
             self.table_window.destroy()
             self.table_window = None
+
+            return
+            
+
         self.table_window = MyTable(
             self,
             self.shapes,
             on_select_callback=self.highlight_shape,
             on_delete_callback=self.delete_shape_from_table,
         )
+
+# Highluight
+ 
     def highlight_shape(self, index):
-        print(f"You chosen {index}")
-    def delete_shape_from_table(self, index):
-        print(f"You deleted {index}")
+        if self.highlighted_index is not None and self.highlighted_index < len(self.shapes):
+            old_shape = self.shapes[self.highlighted_index]
+            for item_id in old_shape.canvas_ids:
+                self.canvas.delete(item_id)
+            old_shape.canvas_ids = []
+            old_shape.show(self.canvas)
+
         if 0 <= index < len(self.shapes):
-            self.shapes.pop(index)
+            shape = self.shapes[index]
+            for item_id in shape.canvas_ids:
+                try:
+                    self.canvas.itemconfig(item_id, width=3, outline="red")
+                except tk.TclError:
+                    self.canvas.itemconfig(item_id, width=3, fill="red")
+            
+            self.highlighted_index = index
+        else:
+            self.highlighted_index = None
+
+# DElete
+
+    def delete_shape_from_table(self, index):
+        if 0 <= index < len(self.shapes):
+            shape = self.shapes.pop(index)
+            for item_id in shape.canvas_ids:
+                self.canvas.delete(item_id)
+            
+            self.highlighted_index = None
 
 
     def delete_rubber(self):
@@ -238,12 +304,20 @@ class MyEditor(tk.Tk):
     def show_about(self):
         messagebox.showinfo("Довідка", 'Лабка Намбер 4')
 
+# ADD
+
     def add_shape_if_allowed(self, shape):
         if len(self.shapes) < 103:
             self.shapes.append(shape)
             shape.show(self.canvas)
+            
+            self.highlighted_index = None 
+            
+            if self.table_window is not None and self.table_window.winfo_exists():
+                self.table_window.refresh_data()
 
-# UPdated
+
+# UPdated   
 
     def on_press(self, event):
         tool = self.current_tool.get()

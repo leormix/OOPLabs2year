@@ -7,6 +7,7 @@ class Shape(ABC):
         self.y1 = y1
         self.x2 = x2
         self.y2 = y2
+        self.canvas_ids = []
 
     @abstractmethod
     def show(self, canvas, rubber=False):
@@ -23,10 +24,14 @@ class PointShape(Shape):
 
     def show(self, canvas, rubber=False):
         r = 2
-        return canvas.create_oval(
+        item_id = canvas.create_oval(
             self.x1 - r, self.y1 - r, self.x1 + r, self.y1 + r,
             fill="green", outline="black"
         )
+
+        if not rubber:
+            self.canvas_ids.append(item_id)
+        return item_id
 
 
 class LineShape(Shape):
@@ -36,10 +41,15 @@ class LineShape(Shape):
                 self.x1, self.y1, self.x2, self.y2,
                 fill=color, dash=(4, 4)
             )
-        return canvas.create_line(
+
+        item_id = canvas.create_line(
             self.x1, self.y1, self.x2, self.y2,
             fill=color
         )
+        self.canvas_ids.append(item_id)
+        return item_id
+        
+
 
 
 class RectangleShape(Shape):
@@ -54,10 +64,13 @@ class RectangleShape(Shape):
                 outline=outline, fill="", dash=(4, 4)
             )
 
-        return canvas.create_rectangle(
+        item_id = canvas.create_rectangle(
             left, top, right, bottom,
             outline=outline, fill=fill
         )
+        self.canvas_ids.append(item_id)
+        return item_id
+
 
 
 class EllipseShape(Shape):
@@ -68,9 +81,13 @@ class EllipseShape(Shape):
             return canvas.create_oval(
                 *coords, outline=outline, fill="", dash=(4, 4)
             )
-        return canvas.create_oval(
+
+        item_id = canvas.create_oval(
             *coords, outline=outline, fill=fill
         )
+        self.canvas_ids.append(item_id)
+        return item_id
+
 
 # update new figuri
 
@@ -90,15 +107,20 @@ class LineWithCircles(LineShape, EllipseShape):
         ]
         for cx, cy in points:
             circle = EllipseShape(cx - r, cy - r, cx + r, cy + r)
-            result.append(
-                circle.show(
+            res_id = circle.show(
                     canvas,
                     rubber=rubber,
                     outline="darkgreen",
                     fill="gold"
                 )
-            )
+            result.append(res_id)
+
+            if not rubber:
+                self.canvas_ids.extend(circle.canvas_ids)
+
         return result
+            
+            
 
 
 class CubeFrame(RectangleShape, LineShape):
@@ -118,11 +140,11 @@ class CubeFrame(RectangleShape, LineShape):
         back_bottom = bottom - dy
 
         # Back
-        result.append(
-            RectangleShape(back_left, back_top, back_right, back_bottom).show(
-                canvas, rubber=rubber, outline="navy", fill=""
-            )
-        )
+        rect_back = RectangleShape(back_left, back_top, back_right, back_bottom)
+        result.append(rect_back.show(canvas, rubber=rubber, outline="navy", fill=""))
+
+        if not rubber:
+            self.canvas_ids.extend(rect_back.canvas_ids)
 
         # Rebro
         edges = [
@@ -132,17 +154,17 @@ class CubeFrame(RectangleShape, LineShape):
             (left, bottom, back_left, back_bottom),
         ]
         for fx, fy, bx, by in edges:
-            result.append(
-                LineShape(fx, fy, bx, by).show(
-                    canvas, rubber=rubber, color="navy"
-                )
-            )
+            line = LineShape(fx, fy, bx, by)
+            result.append(line.show(canvas, rubber=rubber, color="navy"))
+            
+            if not rubber:
+                self.canvas_ids.extend(line.canvas_ids)
 
         # Front
-        result.append(
-            RectangleShape(left, top, right, bottom).show(
-                canvas, rubber=rubber, outline="navy", fill=""
-            )
-        )
+        rect_front = RectangleShape(left, top, right, bottom)
+        result.append(rect_front.show(canvas, rubber=rubber, outline="navy", fill=""))
+
+        if not rubber:
+            self.canvas_ids.extend(rect_front.canvas_ids)
 
         return result
