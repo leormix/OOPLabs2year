@@ -21,6 +21,7 @@ SHAPE_CLASSES = {
     "Ellipse": EllipseShape,
     "LineWithCircles": LineWithCircles,
     "CubeFrame": CubeFrame,
+    "PointShape": PointShape
 }
 
 
@@ -237,6 +238,52 @@ class MyEditor(tk.Tk):
                     
         except Exception as e:
             messagebox.showerror(text=f"Error saving file: {str(e)}")
+
+
+# load
+    def load_from_file(self):
+        file_path = filedialog.askopenfilename(
+            title="Відкрити файл", 
+            filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
+        )
+        
+        if not file_path:
+            return  
+
+        try:
+            self.canvas.delete("all")
+            self.shapes.clear()
+            self.highlighted_index = None
+
+            with open(file_path, 'r') as file:
+                for line in file:
+                    parts = line.strip().split()
+
+                    if len(parts) == 5:
+                        cls_name = parts[0]  
+                        x1 = float(parts[1])
+                        y1 = float(parts[2])
+                        x2 = float(parts[3])
+                        y2 = float(parts[4])
+
+                        if cls_name in SHAPE_CLASSES:
+                            shape_class = SHAPE_CLASSES[cls_name]
+
+                            if cls_name == "PointShape":
+                                shape = shape_class(x1, y1)
+                            else:
+                                shape = shape_class(x1, y1, x2, y2)
+
+                            self.shapes.append(shape)
+                            shape.show(self.canvas)
+
+            if self.table_window is not None and self.table_window.winfo_exists():
+                self.table_window.refresh_data()
+
+            messagebox.showinfo("Успіх", f"Файл успішно завантажено:\n{file_path}")
+
+        except Exception as e:
+            messagebox.showerror("Помилка", f"Не вдалося завантажити файл:\n{str(e)}")
 
 # TAble
 
