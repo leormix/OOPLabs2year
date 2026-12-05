@@ -7,18 +7,18 @@ from tkinter import filedialog
 
 
 TOOLS = [
-    ("Dot", "Крапка"),
-    ("Line", "Лінія"),
-    ("Rectangle", "Прямокутник"),
-    ("Ellipse", "Еліпс"),
+    ("PointShape", "Крапка"),
+    ("LineShape", "Лінія"),
+    ("RectangleShape", "Прямокутник"),
+    ("EllipseShape", "Еліпс"),
     ("CubeFrame", "Куб"),
     ("LineWithCircles", "Лінія з кружками")
 ]
 
 SHAPE_CLASSES = {
-    "Line": LineShape,
-    "Rectangle": RectangleShape,
-    "Ellipse": EllipseShape,
+    "LineShape": LineShape,
+    "RectangleShape": RectangleShape,
+    "EllipseShape": EllipseShape,
     "LineWithCircles": LineWithCircles,
     "CubeFrame": CubeFrame,
     "PointShape": PointShape
@@ -36,19 +36,19 @@ def make_icon(kind, size=24):
 
     lo, hi = 4, size - 6
 
-    if kind == "Dot":
+    if kind == "PointShape":
         c = size // 2
         for dx in range(-3, 4):
             for dy in range(-3, 4):
                 if dx * dx + dy * dy <= 9:
                     img.put("black", (c + dx, c + dy))
 
-    elif kind == "Line":
+    elif kind == "LineShape":
         steps = hi - lo
         for i in range(steps + 1):
             px(lo + i, hi - i)
 
-    elif kind == "Rectangle":
+    elif kind == "RectangleShape":
         for x in range(lo, hi + 1):
             px(x, lo + 2)
             px(x, hi - 2)
@@ -56,7 +56,7 @@ def make_icon(kind, size=24):
             px(lo, y)
             px(hi, y)
 
-    elif kind == "Ellipse":
+    elif kind == "EllipseShape":
         cx = cy = (size - 2) / 2
         a, b = size / 2 - 3, size / 2 - 6
         for i in range(0, 720):
@@ -134,9 +134,9 @@ class MyEditor(tk.Tk):
         self.title("Main window")
         self.geometry("500x400")
 
-        self.highlight_index = None
+        self.highlighted_index = None
 
-        self.current_tool = tk.StringVar(value="Dot")
+        self.current_tool = tk.StringVar(value="PointShape")
         self.shapes = []
         self.table_window = None
 
@@ -169,7 +169,7 @@ class MyEditor(tk.Tk):
         file_menu.add_command(label='Завантажити з файлу', command=self.load_from_file)
         file_menu.add_separator()
         file_menu.add_command(label='Exit', command=self.quit)
-        menubar.add_cascade(label='File', menu=file_menu)
+        # menubar.add_cascade(label='File', menu=file_menu)
 
         objects_menu = tk.Menu(menubar, tearoff=0)
 
@@ -233,7 +233,7 @@ class MyEditor(tk.Tk):
 
                     file.write(f"{class_name} {x1} {y1} {x2} {y2}\n")
 
-                messagebox.showinfo("Успіх", f"Об'єкти успішно збережено у файл:\n{file_path}")
+                messagebox.showinfo("Hooray", f"Objects Saved:\n{file_path}")
 
                     
         except Exception as e:
@@ -243,7 +243,7 @@ class MyEditor(tk.Tk):
 # load
     def load_from_file(self):
         file_path = filedialog.askopenfilename(
-            title="Відкрити файл", 
+            title="Open file", 
             filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
         )
         
@@ -280,10 +280,10 @@ class MyEditor(tk.Tk):
             if self.table_window is not None and self.table_window.winfo_exists():
                 self.table_window.refresh_data()
 
-            messagebox.showinfo("Успіх", f"Файл успішно завантажено:\n{file_path}")
+            messagebox.showinfo("Hooray", f"File loadeded:\n{file_path}")
 
         except Exception as e:
-            messagebox.showerror("Помилка", f"Не вдалося завантажити файл:\n{str(e)}")
+            messagebox.showerror("Error", f"Cant find file:\n{str(e)}")
 
 # TAble
 
@@ -368,7 +368,7 @@ class MyEditor(tk.Tk):
 
     def on_press(self, event):
         tool = self.current_tool.get()
-        if tool == "Dot":
+        if tool == "PointShape":
             shape = PointShape(event.x, event.y)
             self.add_shape_if_allowed(shape)
         else:
