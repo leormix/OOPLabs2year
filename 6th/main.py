@@ -26,6 +26,10 @@ class FinalApp(tk.Tk):
         yes_button = tk.Button(text="Yes", width=5, height=2, background='white', command=self.start_process)
         yes_button.grid(row=3, column= 0)
 
+        self.processes = []
+
+        self.protocol('WM_DELETE_WINDOW', self.on_closing)
+
     def start_process(self):
         try:
 
@@ -48,14 +52,26 @@ class FinalApp(tk.Tk):
         self.clipboard_append(f"{n_val} {min_val} {max_val}")
         self.update()
 
-        subprocess.Popen(["python", "object2.py"])
+        p2 = subprocess.Popen(["python", "object2.py"])
+        self.processes.append(p2)
         time.sleep(1)
-        subprocess.Popen(["python", "object3.py"])
+        p3 = subprocess.Popen(["python", "object3.py"])
+        self.processes.append(p3)
 
         try:
             print(f"Data sent: n={n_val}, min={min_val}, max={max_val}")
         except:
             print('Somethig wrond')
+
+    def on_closing(self):
+        for p in self.processes:
+            try:
+                if p.poll() is None:
+                    p.terminate()
+            except Exception:
+                pass
+
+        self.destroy()
 
 
 
