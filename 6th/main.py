@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 import subprocess
-import sys
+import time
 
 
 class FinalApp(tk.Tk):
@@ -49,7 +49,8 @@ class FinalApp(tk.Tk):
         self.update()
 
         subprocess.Popen(["python", "object2.py"])
-        # subprocess.Popen(["python", "object3.py"])
+        time.sleep(1)
+        subprocess.Popen(["python", "object3.py"])
 
         try:
             print(f"Data sent: n={n_val}, min={min_val}, max={max_val}")
