@@ -291,7 +291,6 @@ class MyEditor(tk.Tk):
         if self.table_window is not None and self.table_window.winfo_exists():
             self.table_window.destroy()
             self.table_window = None
-
             return
             
 
