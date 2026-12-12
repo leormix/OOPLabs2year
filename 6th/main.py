@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import messagebox
 import subprocess
 import time
+import socket
 
 
 class FinalApp(tk.Tk):
@@ -30,6 +31,16 @@ class FinalApp(tk.Tk):
 
         self.protocol('WM_DELETE_WINDOW', self.on_closing)
 
+
+    def send_tcp_signal(self, port, payload=b"UPDATE"):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.5) 
+                s.connect(("127.0.0.1", port)) 
+                s.sendall(payload)           
+        except ConnectionRefusedError:
+            pass 
+
     def start_process(self):
         try:
 
@@ -51,6 +62,15 @@ class FinalApp(tk.Tk):
         self.clipboard_clear()
         self.clipboard_append(f"{n_val} {min_val} {max_val}")
         self.update()
+
+        self.processes = [p for p in self.processes if p.poll() is None]
+
+        if len(self.processes) >= 2:
+            payload = f"UPDATE {n_val} {min_val} {max_val}".encode("utf-8")
+            self.send_tcp_signal(9999, payload) 
+            self.send_tcp_signal(9998, b"UPDATE") 
+            return 
+
 
         p2 = subprocess.Popen(["python", "object2.py"])
         self.processes.append(p2)
